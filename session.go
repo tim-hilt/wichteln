@@ -1,9 +1,11 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"net/http"
 	"net/mail"
+	"slices"
 	"strings"
 )
 
@@ -74,6 +76,23 @@ func (a *app) renderSession(w http.ResponseWriter, r *http.Request, status int, 
 			rows[i].Status = "status_pending"
 		}
 	}
+	// Joined Participants first, then outstanding ones, each alphabetical; rows
+	// not saved yet stay last in the order entered.
+	rank := func(r rowView) int {
+		switch {
+		case r.Joined:
+			return 0
+		case r.Fixed:
+			return 1
+		}
+		return 2
+	}
+	slices.SortStableFunc(rows, func(a, b rowView) int {
+		if c := cmp.Compare(rank(a), rank(b)); c != 0 || rank(a) == 2 {
+			return c
+		}
+		return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
+	})
 	render(w, status, "session.html", map[string]any{
 		"T": t, "Session": sess, "JoinURL": a.baseURL + "/join/" + sess.JoinHash,
 		"Rows": rows, "Errors": errorTexts(t, errKeys),

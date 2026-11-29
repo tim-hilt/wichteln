@@ -63,6 +63,17 @@ func TestSaveAppendsNewNamesAfterExistingOnes(t *testing.T) {
 	}
 }
 
+func TestSessionPageListsJoinedThenOutstandingAlphabetically(t *testing.T) {
+	c := newClient(t, t.TempDir())
+	session, join := openJoinSession(t, c)
+	saveNames(c, session, "en", "Anna", "Ben", "Cleo", "Zed", "dora")
+	c.do("POST", join, "en", joinForm("Cleo", "cleo@x.de", "w"))
+	got := order(c.do("GET", session, "en", nil).Body.String(), "Anna", "Ben", "Cleo", "Zed", "dora")
+	if strings.Join(got, ",") != "Anna,Cleo,Ben,dora,Zed" {
+		t.Errorf("order %v", got)
+	}
+}
+
 func TestSaveValidationErrorsKeepRowsAndChangeNothing(t *testing.T) {
 	tests := []struct {
 		name  string
