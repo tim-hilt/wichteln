@@ -33,7 +33,7 @@
               {{- end}}
               {{- if .Wish}}
               <p style="margin:8px 0 6px;font-weight:600;">{{.T.draw_wish}}</p>
-              <div style="padding:16px 20px;white-space:pre-wrap;background:#fdf8ea;border-left:4px solid #d9a521;border-radius:10px;">{{.Wish}}</div>
+              <div style="padding:16px 20px;white-space:pre-wrap;background:#fdf8ea;border-left:4px solid #d9a521;border-radius:10px;overflow-wrap:anywhere;word-break:break-word;">{{.Wish}}</div>
               {{- end}}
             </td>
           </tr>

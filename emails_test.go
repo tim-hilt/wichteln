@@ -49,3 +49,17 @@ func TestEmailIntroKeepsParagraphs(t *testing.T) {
 		t.Errorf("html paragraphs missing:\n%s", m.sent[0].html)
 	}
 }
+
+// A long unbroken Wish (e.g. a shop URL) must wrap inside the box; otherwise
+// mail clients lay out the email at the URL's width and shrink it to fit.
+func TestEmailWishWrapsLongWords(t *testing.T) {
+	m := &fakeMailer{}
+	a := &app{mailer: m}
+	wish := "https://shop.test/" + strings.Repeat("x", 300)
+	if err := a.send(Participant{Name: "Anna", Email: "a@x.de"}, "Subj", mailView{T: catalog["en"], Intro: "Hi", Wish: wish}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(m.sent[0].html, "word-break:break-word;\">"+wish) {
+		t.Errorf("wish box does not wrap long words:\n%s", m.sent[0].html)
+	}
+}
