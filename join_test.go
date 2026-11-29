@@ -192,7 +192,7 @@ func TestJoinLinkSurvivesRestart(t *testing.T) {
 
 func TestJoinEmailsOrganizerTheJoinedName(t *testing.T) {
 	c := newClient(t, t.TempDir())
-	_, join := openJoinSession(t, c)
+	session, join := openJoinSession(t, c)
 	before := len(c.mailer.sent)
 	c.do("POST", join, "de", joinForm("Ben", "ben@x.de", "w"))
 	var got []sentMail
@@ -203,6 +203,9 @@ func TestJoinEmailsOrganizerTheJoinedName(t *testing.T) {
 	}
 	if len(got) != 1 || !strings.Contains(got[0].body, "Ben") {
 		t.Fatalf("want one mail naming Ben to the Organizer: %+v", got)
+	}
+	if link := "http://example.test" + session; !strings.Contains(got[0].body, link) || !strings.Contains(got[0].html, link) {
+		t.Errorf("want Session link %q in the email: %+v", link, got[0])
 	}
 }
 
@@ -215,5 +218,14 @@ func TestSessionPageOffersCopyJoinLinkButton(t *testing.T) {
 	}
 	if !strings.Contains(body, join) {
 		t.Errorf("copy button lacks join link %q", join)
+	}
+}
+
+func TestCopyJoinLinkButtonSitsInParticipantsHeadingRow(t *testing.T) {
+	c := newClient(t, t.TempDir())
+	session, _ := openJoinSession(t, c)
+	body := c.do("GET", session, "en", nil).Body.String()
+	if !regexp.MustCompile(`<div class="section-head">\s*<h2>Participants</h2>\s*<button[^>]*data-url`).MatchString(body) {
+		t.Errorf("want copy button in the Participants heading row:\n%s", body)
 	}
 }

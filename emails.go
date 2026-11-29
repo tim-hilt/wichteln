@@ -62,10 +62,12 @@ func (a *app) sendJoinConfirmation(p Participant) error {
 	return a.send(p, t["join_subject"], mailView{T: t, Intro: t["join_intro"], Links: []mailLink{{t["personal_link"], a.baseURL + "/" + p.Hash}}})
 }
 
-// notifyOrganizer emails the Organizer, in their language, who has joined.
+// notifyOrganizer emails the Organizer, in their language, who has joined,
+// linking the Session link so they can see who is still missing.
 func (a *app) notifyOrganizer(sess Session, joiner Participant) error {
 	t := catalog[sess.Lang]
-	return a.send(*sess.organizer(), fmt.Sprintf(t["joined_subject"], joiner.Name), mailView{T: t, Intro: fmt.Sprintf(t["joined_intro"], joiner.Name)})
+	return a.send(*sess.organizer(), fmt.Sprintf(t["joined_subject"], joiner.Name), mailView{T: t, Intro: fmt.Sprintf(t["joined_intro"], joiner.Name),
+		Links: []mailLink{{t["session_link"], a.baseURL + "/session/" + sess.Hash}}})
 }
 
 // sendDrawEmails tells every Participant of the drawn Session, in the

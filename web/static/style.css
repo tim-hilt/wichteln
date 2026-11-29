@@ -49,8 +49,8 @@ main > *, form > *, .field > * { margin: 0; }
 main > * + * { margin-top: 1.5rem; }
 main > .error + .error { margin-top: .5rem; }
 @media (max-width: 40rem) {
-  main { margin: 1rem .75rem; padding: 1.25rem; }
-  header h1 { padding: 1.25rem 2rem; }
+  main { margin: .75rem .5rem; padding: 1.25rem 1rem; }
+  header h1 { padding: 1rem 1.25rem; font-size: 1.5rem; }
   .actions button { flex: 1; }
 }
 
@@ -97,6 +97,11 @@ button:hover { background: var(--red-dark); border-color: var(--red-dark); }
 button.secondary { color: var(--green); background: #fff; border-color: var(--green); }
 button.secondary:hover { background: var(--green-light); }
 button.icon { padding: .5rem .75rem; }
+button.small { padding: .25rem .75rem; font-size: .9rem; }
+
+/* A heading with a button at its end */
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.section-head > * { margin: 0; }
 
 /* A control and its button on one line */
 .inline { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -121,13 +126,18 @@ button.icon { padding: .5rem .75rem; }
 .row-actions { display: flex; gap: .5rem; justify-content: flex-end; }
 .row-status:empty { display: none; }
 @media (width > 40rem) { .row:has(> .row-status:empty) > .row-fields { grid-column: span 2; } }
-/* Narrow screens: status below the name; two buttons get their own line */
+/* Narrow screens: name and status on one line, the remove button at its
+   end; text buttons share a full-width line below */
 @media (max-width: 40rem) {
-  .participant-grid { grid-template-columns: minmax(0, 1fr) auto; }
-  .row-status { grid-column: 1; grid-row: 2; }
-  .row-fields { grid-row: 1; }
-  .row-actions { grid-column: 2; grid-row: 1 / span 2; }
-  .row-actions:has(button:nth-child(2)) { grid-column: 1 / -1; grid-row: 3; margin-top: .5rem; }
+  .participant-grid { display: block; }
+  .participant-grid .row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-height: 3.25rem; padding: .625rem 0; }
+  .row-fields { flex: 1 1 8rem; }
+  .row-fields:has(input + input) { flex-basis: 100%; flex-direction: column; }
+  .row-actions { margin-left: auto; }
+  .row-actions:has(button:not(.icon)) { flex-basis: 100%; }
+  .row-actions button:not(.icon) { flex: 1; padding: .375rem .75rem; font-size: .9rem; }
+  .row-actions button.icon { padding: .25rem .625rem; }
+  .row-actions:empty { display: none; }
 }
 
 /* Status page */
