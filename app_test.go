@@ -2,7 +2,10 @@ package main
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -67,6 +70,26 @@ func TestStaticAssetsServed(t *testing.T) {
 	for _, p := range []string{"/static/htmx.min.js", "/static/style.css"} {
 		if get(t, p, "") == "" {
 			t.Errorf("%s empty", p)
+		}
+	}
+}
+
+// Pages link static assets with a fingerprint of their content, so browsers
+// fetch a changed file right after a deploy instead of a cached old one.
+func TestPagesLinkFingerprintedAssets(t *testing.T) {
+	page := get(t, "/", "")
+	for _, name := range []string{"style.css", "htmx.min.js"} {
+		content, err := fs.ReadFile(webFS, "web/static/"+name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sum := sha256.Sum256(content)
+		url := "/static/" + name + "?v=" + hex.EncodeToString(sum[:8])
+		if !strings.Contains(page, `"`+url+`"`) {
+			t.Errorf("want link to %s:\n%s", url, page)
+		}
+		if get(t, url, "") != string(content) {
+			t.Errorf("%s not served", url)
 		}
 	}
 }

@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"fmt"
 	"html/template"
 	"io"
@@ -14,7 +16,18 @@ import (
 //go:embed web
 var webFS embed.FS
 
-var templates = template.Must(template.ParseFS(webFS, "web/templates/*.html"))
+var templates = template.Must(template.New("").Funcs(template.FuncMap{"asset": asset}).ParseFS(webFS, "web/templates/*.html"))
+
+// asset returns the URL of a file in web/static with a fingerprint of its
+// content, so browsers fetch it anew whenever it changes.
+func asset(name string) (string, error) {
+	content, err := fs.ReadFile(webFS, "web/static/"+name)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(content)
+	return "/static/" + name + "?v=" + hex.EncodeToString(sum[:8]), nil
+}
 
 type app struct {
 	store   *Store
